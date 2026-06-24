@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sassy's Tracks</title>
+<style>
+  :root{
+    --purple-d:#4A3E78; --purple:#8B7BC7; --purple-l:#C4B8EA; --lilac:#E6DFF7;
+    --gold:#D9A8E8; --off:#F6F2FC; --ink:#2A2440; --mut:#74698f; --line:#e4daf5;
+    --white:#ffffff; --green:#5FAE82; --green-bg:#E3F5EB; --pink:#E2A6D6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',Arial,Helvetica,sans-serif;background:var(--off);color:var(--ink);line-height:1.5}
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 24px 60px}
+
+  header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:16px}
+  .brand{font-size:24px;font-weight:700;color:var(--purple-d);letter-spacing:-.01em}
+  .brand .spark{color:var(--pink)}
+  .sub{font-size:13px;color:var(--mut);margin-top:4px}
+  .quip{font-size:12px;color:var(--purple);margin-top:7px;font-style:italic}
+
+  .overview{background:linear-gradient(135deg,var(--purple-d),var(--purple));border-radius:18px;padding:26px 28px;color:#fff;margin-bottom:24px;display:flex;align-items:center;gap:36px;flex-wrap:wrap}
+  .ring-wrap{position:relative;width:108px;height:108px;flex:none}
+  .ring-wrap svg{transform:rotate(-90deg)}
+  .ring-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+  .ov-stats{display:flex;gap:32px;flex-wrap:wrap}
+  .ov-stat .num{font-size:28px;font-weight:700;color:var(--gold)}
+  .ov-stat .lbl{font-size:12px;color:#e3d9f7;margin-top:2px}
+
+  .project{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden}
+  .proj-head{display:flex;align-items:center;gap:16px;padding:18px 20px;cursor:pointer;user-select:none}
+  .proj-head:hover{background:var(--off)}
+  .proj-emoji{width:40px;height:40px;border-radius:12px;background:var(--lilac);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+  .project.done .proj-emoji{background:var(--green-bg)}
+  .proj-title{flex:1;min-width:160px}
+  .proj-title .name{font-weight:700;font-size:15px;color:var(--purple-d)}
+  .proj-title .desc{font-size:12px;color:var(--mut);margin-top:1px}
+  .proj-bar-wrap{width:140px;flex:none}
+  .proj-bar-track{height:7px;background:var(--off);border-radius:4px;overflow:hidden}
+  .proj-bar-fill{height:100%;background:var(--purple);border-radius:4px;transition:width .3s}
+  .project.done .proj-bar-fill{background:var(--green)}
+  .proj-count{font-size:11px;color:var(--mut);margin-top:4px;text-align:right}
+  .proj-del{font-size:13px;color:#cbb;cursor:pointer;flex:none;padding:4px;visibility:hidden}
+  .proj-head:hover .proj-del{visibility:visible}
+  .proj-del:hover{color:#c0392b}
+  .chev{font-size:13px;color:var(--mut);transition:transform .25s;flex:none;width:18px;text-align:center}
+  .project.open .chev{transform:rotate(90deg)}
+
+  .tasks{display:none;border-top:1px solid var(--line)}
+  .project.open .tasks{display:block}
+  .task{display:flex;align-items:flex-start;gap:12px;padding:13px 20px;border-bottom:1px solid var(--off)}
+  .task:last-child{border-bottom:none}
+  .task-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;background:#fff}
+  .task-check:hover{border-color:var(--purple)}
+  .task-check.checked{background:var(--purple);border-color:var(--purple);color:#fff;font-size:11px;font-weight:700}
+  .task-body{flex:1;min-width:0}
+  .task-text{font-size:13.5px;color:var(--ink)}
+  .task.checked .task-text{color:var(--mut);text-decoration:line-through}
+  .task-note{width:100%;border:none;background:transparent;font-size:12px;color:var(--mut);margin-top:4px;font-family:inherit;resize:none;padding:0;outline:none;display:block}
+  .task-note::placeholder{color:#c5bbdb}
+  .task-del{font-size:11px;color:#cbb;cursor:pointer;flex:none;padding:2px 4px;visibility:hidden}
+  .task:hover .task-del{visibility:visible}
+  .task-del:hover{color:#c0392b}
+
+  .add-row{display:flex;gap:8px;padding:13px 20px;border-top:1px solid var(--line);background:var(--off)}
+  .add-row input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none}
+  .add-row input:focus{border-color:var(--purple)}
+  .add-row button{border:none;background:var(--purple-d);color:#fff;font-size:12.5px;font-weight:700;padding:8px 16px;border-radius:8px;cursor:pointer}
+  .add-row button:hover{background:var(--purple)}
+
+  .new-project{background:#fff;border:2px dashed var(--purple-l);border-radius:16px;padding:16px 20px;display:flex;gap:8px;margin-bottom:18px}
+  .new-project input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13.5px;font-family:inherit;outline:none}
+  .new-project input:focus{border-color:var(--purple)}
+  .new-project input.emoji-input{flex:0 0 56px;text-align:center;font-size:16px}
+  .new-project button{border:none;background:var(--purple-d);color:#fff;font-size:13px;font-weight:700;padding:9px 18px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .new-project button:hover{background:var(--purple)}
+
+  footer{margin-top:24px;text-align:center;font-size:11px;color:#aaa}
+  .reset-btn{display:inline-block;margin-top:8px;font-size:11px;color:var(--mut);cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="brand">Sassy's Tracks <span class="spark">&#10024;</span></div>
+      <div class="sub">Progress Looks Good, Sweetie.</div>
+      <div class="quip" id="quip"></div>
+    </div>
+  </header>
+
+  <div class="overview">
+    <div class="ring-wrap">
+      <svg width="108" height="108" viewBox="0 0 108 108">
+        <circle cx="54" cy="54" r="46" fill="none" stroke="#6B5C9E" stroke-width="10"/>
+        <circle id="ringFill" cx="54" cy="54" r="46" fill="none" stroke="#D9A8E8" stroke-width="10" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/>
+      </svg>
+      <div class="ring-pct" id="ringPct">0%</div>
+    </div>
+    <div class="ov-stats">
+      <div class="ov-stat"><div class="num" id="statDone">0</div><div class="lbl">Tasks done</div></div>
+      <div class="ov-stat"><div class="num" id="statTotal">0</div><div class="lbl">Total tasks</div></div>
+      <div class="ov-stat"><div class="num" id="statProj">0/0</div><div class="lbl">Projects finished</div></div>
+    </div>
+  </div>
+
+  <div id="projectList"></div>
+
+  <div class="new-project">
+    <input type="text" id="newEmoji" class="emoji-input" placeholder="✨" maxlength="2">
+    <input type="text" id="newProjName" placeholder="New project name... (e.g. Amharic Kids Songs Channel)">
+    <button id="addProjBtn">Add project</button>
+  </div>
+
+  <footer>
+    Saved automatically in this browser.
+    <span class="reset-btn" id="resetBtn">Reset everything</span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'sassys_tracks_v1';
+
+  var QUIPS = [
+    "no thoughts, just todos",
+    "procrastination station, closing soon",
+    "future Sassy will thank present Sassy",
+    "chaotic good energy, organized output",
+    "she's not lazy, she's task-batching",
+    "main character building main character projects",
+    "side quests welcome",
+    "vibes: focused chaos"
+  ];
+
+  var EMOJI_POOL = ['🌀','🚀','🪄','🌙','💻','🎬','📚','🧩','🌸','🔥','🎧','🧠'];
+
+  var defaultData = [
+    {
+      id:'p1', emoji:'🧩', name:'Origami Website Rebuild',
+      desc:'Office-time project — structure, backend, admin panel',
+      tasks:[
+        {t:'Set up React (Vite) project', done:false, note:''},
+        {t:'Port existing visual design (palette, fold motifs, animations)', done:false, note:''},
+        {t:'Build Home, Services, Case Studies, Insights, About, Contact pages', done:false, note:''},
+        {t:'Set up Supabase: leads, services, case_studies, articles, testimonials', done:false, note:''},
+        {t:'Build admin panel (login, lead dashboard, content CRUD)', done:false, note:''},
+        {t:'Decide: does Mohammed get admin access?', done:false, note:''}
+      ]
+    },
+    {
+      id:'p2', emoji:'🎬', name:'Amharic Islamic Kids Songs Channel',
+      desc:'Zero-budget faceless YouTube project',
+      tasks:[
+        {t:'Pick first 5 song concepts', done:false, note:''},
+        {t:'Set up channel branding (name, logo, banner)', done:false, note:''},
+        {t:'Produce & upload first video', done:false, note:''},
+        {t:'Build a simple posting schedule', done:false, note:''}
+      ]
+    },
+    {
+      id:'p3', emoji:'📚', name:'DMCMS Internship Project',
+      desc:'React + FastAPI + Supabase, 5 core features + add-ons',
+      tasks:[
+        {t:'Finalize schema design', done:false, note:''},
+        {t:'Build User Management with RBAC', done:false, note:''},
+        {t:'Build Content Management (CRUD + workflow)', done:false, note:''},
+        {t:'Build Media Library', done:false, note:''},
+        {t:'Build Editorial Workflow', done:false, note:''},
+        {t:'Build Analytics Dashboard', done:false, note:''},
+        {t:'Add Breaking News flag + AI summarization endpoint', done:false, note:''}
+      ]
+    },
+    {
+      id:'p4', emoji:'🌐', name:'LearnShare', desc:'Supabase backend for the learning materials site',
+      tasks:[
+        {t:'Wire up file upload to storage buckets', done:false, note:''},
+        {t:'Add logged-in header state', done:false, note:''},
+        {t:'Build admin promotion flow', done:false, note:''}
+      ]
+    }
+  ];
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return JSON.parse(JSON.stringify(defaultData));
+  }
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
+  }
+
+  var data = load();
+  var openState = {};
+
+  document.getElementById('quip').textContent = QUIPS[Math.floor(Math.random()*QUIPS.length)];
+
+  function projStats(p){
+    var done = p.tasks.filter(function(t){return t.done}).length;
+    return {done:done, total:p.tasks.length};
+  }
+
+  function escapeHtml(s){
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function render(){
+    var listEl = document.getElementById('projectList');
+    listEl.innerHTML = '';
+
+    var totalDone=0, totalAll=0, projDone=0;
+
+    data.forEach(function(p, pIdx){
+      var st = projStats(p);
+      totalDone += st.done; totalAll += st.total;
+      var isDone = st.total>0 && st.done===st.total;
+      if(isDone) projDone++;
+
+      if(!(p.id in openState)){
+        var firstIncomplete = data.findIndex(function(x){var s=projStats(x); return s.total>0 && s.done<s.total;});
+        openState[p.id] = !isDone && pIdx === firstIncomplete;
+      }
+
+      var projEl = document.createElement('div');
+      projEl.className = 'project' + (isDone?' done':'') + (openState[p.id]?' open':'');
+
+      var pct = st.total ? Math.round(st.done/st.total*100) : 0;
+
+      var headHtml = ''
+        + '<div class="proj-emoji">'+(isDone?'&#127881;':escapeHtml(p.emoji||'\u2728'))+'</div>'
+        + '<div class="proj-title"><div class="name">'+escapeHtml(p.name)+'</div><div class="desc">'+escapeHtml(p.desc||'')+'</div></div>'
+        + '<div class="proj-bar-wrap"><div class="proj-bar-track"><div class="proj-bar-fill" style="width:'+pct+'%"></div></div><div class="proj-count">'+st.done+' / '+st.total+'</div></div>'
+        + '<div class="proj-del" data-del-proj title="Delete project">&#10005;</div>'
+        + '<div class="chev">&#9656;</div>';
+
+      var headEl = document.createElement('div');
+      headEl.className = 'proj-head';
+      headEl.innerHTML = headHtml;
+      headEl.addEventListener('click', function(e){
+        if(e.target && e.target.hasAttribute('data-del-proj')){
+          e.stopPropagation();
+          if(confirm('Delete "'+p.name+'"? This removes all its tasks too.')){
+            data.splice(pIdx,1);
+            save(); render();
+          }
+          return;
+        }
+        openState[p.id] = !openState[p.id];
+        render();
+      });
+      projEl.appendChild(headEl);
+
+      var tasksEl = document.createElement('div');
+      tasksEl.className = 'tasks';
+
+      p.tasks.forEach(function(task, tIdx){
+        var taskEl = document.createElement('div');
+        taskEl.className = 'task' + (task.done?' checked':'');
+
+        var checkEl = document.createElement('div');
+        checkEl.className = 'task-check' + (task.done?' checked':'');
+        checkEl.innerHTML = task.done ? '&#10003;' : '';
+        checkEl.addEventListener('click', function(e){
+          e.stopPropagation();
+          task.done = !task.done;
+          save(); render();
+        });
+
+        var bodyEl = document.createElement('div');
+        bodyEl.className = 'task-body';
+
+        var textEl = document.createElement('div');
+        textEl.className = 'task-text';
+        textEl.textContent = task.t;
+        bodyEl.appendChild(textEl);
+
+        var noteEl = document.createElement('textarea');
+        noteEl.className = 'task-note';
+        noteEl.placeholder = 'Add a note...';
+        noteEl.value = task.note || '';
+        noteEl.rows = 1;
+        function autoResize(){
+          noteEl.style.height = 'auto';
+          noteEl.style.height = noteEl.scrollHeight + 'px';
+        }
+        noteEl.addEventListener('input', function(){
+          task.note = noteEl.value;
+          save();
+          autoResize();
+        });
+        bodyEl.appendChild(noteEl);
+        setTimeout(autoResize, 0);
+
+        var delEl = document.createElement('div');
+        delEl.className = 'task-del';
+        delEl.innerHTML = '&#10005;';
+        delEl.title = 'Remove task';
+        delEl.addEventListener('click', function(e){
+          e.stopPropagation();
+          p.tasks.splice(tIdx,1);
+          save(); render();
+        });
+
+        taskEl.appendChild(checkEl);
+        taskEl.appendChild(bodyEl);
+        taskEl.appendChild(delEl);
+        tasksEl.appendChild(taskEl);
+      });
+
+      var addRow = document.createElement('div');
+      addRow.className = 'add-row';
+      var addInput = document.createElement('input');
+      addInput.placeholder = 'Add a task to this project...';
+      var addBtn = document.createElement('button');
+      addBtn.textContent = 'Add';
+      function doAdd(){
+        var v = addInput.value.trim();
+        if(!v) return;
+        p.tasks.push({t:v, done:false, note:''});
+        addInput.value='';
+        save(); render();
+      }
+      addBtn.addEventListener('click', doAdd);
+      addInput.addEventListener('keydown', function(e){ if(e.key==='Enter') doAdd(); });
+      addRow.appendChild(addInput);
+      addRow.appendChild(addBtn);
+      tasksEl.appendChild(addRow);
+
+      projEl.appendChild(tasksEl);
+      listEl.appendChild(projEl);
+    });
+
+    document.getElementById('statDone').textContent = totalDone;
+    document.getElementById('statTotal').textContent = totalAll;
+    document.getElementById('statProj').textContent = projDone + '/' + data.length;
+
+    var overallPct = totalAll ? Math.round(totalDone/totalAll*100) : 0;
+    document.getElementById('ringPct').textContent = overallPct + '%';
+    var circumference = 2*Math.PI*46;
+    var offset = circumference - (overallPct/100)*circumference;
+    document.getElementById('ringFill').style.strokeDasharray = circumference;
+    document.getElementById('ringFill').style.strokeDashoffset = offset;
+  }
+
+  document.getElementById('addProjBtn').addEventListener('click', function(){
+    var nameInput = document.getElementById('newProjName');
+    var emojiInput = document.getElementById('newEmoji');
+    var name = nameInput.value.trim();
+    if(!name) return;
+    var emoji = emojiInput.value.trim() || EMOJI_POOL[Math.floor(Math.random()*EMOJI_POOL.length)];
+    var id = 'proj_' + Date.now();
+    data.push({ id:id, emoji:emoji, name:name, desc:'', tasks:[] });
+    nameInput.value=''; emojiInput.value='';
+    openState[id] = true;
+    save(); render();
+  });
+  document.getElementById('newProjName').addEventListener('keydown', function(e){
+    if(e.key==='Enter') document.getElementById('addProjBtn').click();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if(confirm('Reset everything? This clears all projects, tasks, and notes back to the defaults.')){
+      data = JSON.parse(JSON.stringify(defaultData));
+      openState = {};
+      save(); render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
